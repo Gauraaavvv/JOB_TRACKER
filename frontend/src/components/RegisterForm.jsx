@@ -1,12 +1,13 @@
 import React from "react"
 
-function RegisterForm() {
+function RegisterForm({ onAuthSucess }) {
     const [form, setForm] = React.useState({
         name: "",
         email: "",
         password: "",
     })
-
+    const [showLoginForm, setShowLoginForm] = React.useState(false)
+    const url = showLoginForm ? "http://localhost:3000/auth/login" : "http://localhost:3000/auth/register"
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value })
     }
@@ -14,19 +15,22 @@ function RegisterForm() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const res = await fetch("http://localhost:3000/auth/register", {
+            const res = await fetch(url, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify(form)
             })
-            const data = await res.json();
+
+            const data = await res.json()
             console.log(data)
             if (res.ok) {
-                localStorage.setItem("token", data.token);
-                alert("Account created successfully!");
-            } else {
+                localStorage.setItem("token", data.token)
+                onAuthSucess(data.token)
+                alert(showLoginForm ? "Login successful!" : "Account created successfully!");;
+            }
+            else {
                 alert("Registration failed: " + data.message);
             }
         } catch (err) {
@@ -39,9 +43,9 @@ function RegisterForm() {
             className="flex flex-col gap-4 w-88 bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl shadow-black/60 animate-vibrate"
         >
             <h2 className="text-xl font-bold text-center text-blue-400 mb-2">
-                Create Account
+                {showLoginForm ? "Welcome Back" : "Create Account"}
             </h2>
-            <div>
+            {!showLoginForm && <div>
                 <label className="block text-center text-xs font-semibold tracking-wide text-slate-300 mb-1.5">
                     Full Name
                 </label>
@@ -49,11 +53,11 @@ function RegisterForm() {
                     name="name"
                     value={form.name}
                     onChange={handleChange}
-                    placeholder="Gaurav Sharma"
+                    placeholder="John Doe"
                     required
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-center focus:outline-none focus:border-blue-500 text-sm transition-all"
                 />
-            </div>
+            </div>}
             <div>
                 <label className="block text-center text-xs font-semibold tracking-wide text-slate-300 mb-1.5">
                     Email Address
@@ -82,11 +86,22 @@ function RegisterForm() {
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-center focus:outline-none focus:border-blue-500 text-sm transition-all"
                 />
             </div>
+            <p className="text-center text-xs text-slate-400 mt-2">
+                {showLoginForm ? "Don't have an account? " : "Already have an account? "}
+                <button type="button" onClick={() => {
+                    setShowLoginForm(!showLoginForm)
+                    setForm({ name: "", email: "", password: "" })
+                }
+                } className="text-blue-400 hover:underline font-semibold">
+                    {showLoginForm ? "Sign Up" : "Log in"}
+                </button>
+            </p>
+
             <button
                 type="submit"
                 className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold p-2.5 rounded-lg transition-all text-sm mt-2 shadow-lg shadow-blue-600/30 cursor-pointer active:scale-95"
             >
-                Register
+                {!showLoginForm ? "Sign up" : "Log in"}
             </button>
         </form>
     )

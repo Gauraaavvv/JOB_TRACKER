@@ -7,7 +7,12 @@ export const registerUser = async (name, email, password) => {
         throw new Error("Email is already registered")
 
     const registeredUser = await User.create({ name, email, password })
-    return registeredUser
+    const token = jwt.sign({ id: registeredUser._id }, process.env.JWT_SECRET, { expiresIn: "1d" })
+
+    return {
+        token,
+        registeredUser
+    }
 }
 
 export const loginUser = async (email, password) => {

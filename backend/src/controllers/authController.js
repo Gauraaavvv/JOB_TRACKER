@@ -10,10 +10,11 @@ export const registerController = async (req, res) => {
         if (!password || typeof password !== "string" || password.length < 6)
             return res.status(400).json({ message: "Password must be atleast 6 characters" })
 
-        const User = await registerUser(name, email, password)
-        if (!User)
+        const { token, registeredUser } = await registerUser(name, email, password)
+        if (!registeredUser)
             return res.status(400).json({ message: "Invalid request" })
-        return res.status(201).json({ message: "Registration successful", user: User })
+
+        return res.status(201).json({ message: "Registration successful", user: registeredUser, token })
 
     } catch (err) {
         if (err.message === "Email is already registered")

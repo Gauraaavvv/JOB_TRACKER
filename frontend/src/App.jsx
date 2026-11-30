@@ -1,16 +1,22 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import RegisterForm from './components/RegisterForm'
+import { Dashboard } from './components/Dashboard'
 
 function App() {
   const [count, setCount] = useState(0)
+  const [token, setToken] = useState(localStorage.getItem("token"))
+
+  function handleLogOut() {
+    localStorage.removeItem("token")
+    setToken(null)
+  }
 
   return (
     <>
       <div className='min-h-screen bg-slate-50 text-black flex justify-center items-center'>
-        <RegisterForm />
+        {token ?
+          <Dashboard token={token} onLogout={handleLogOut} /> :
+          <RegisterForm onAuthSucess={setToken} />}
       </div>
     </>
   )
