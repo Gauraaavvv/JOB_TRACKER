@@ -22,7 +22,6 @@ export const createjobController = async (req, res) => {
         return res.status(500).json({ message: err.message })
     }
 }
-
 export const getjobapplicationbyId = async (req, res) => {
     try {
         const jobId = req.params.id
