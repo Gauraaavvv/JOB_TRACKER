@@ -19,7 +19,8 @@ export const createjobController = async (req, res) => {
         const createdJob = await createJob(data)
         return res.status(201).json(createdJob)
     } catch (err) {
-        return res.status(500).json({ message: err.message })
+        console.error(err)
+        return res.status(500).json({ message: "Internal server error" })
     }
 }
 export const getjobapplicationbyId = async (req, res) => {
@@ -34,7 +35,8 @@ export const getjobapplicationbyId = async (req, res) => {
             return res.status(404).json({ message: "No job found" })
         return res.status(200).json(job)
     } catch (err) {
-        return res.status(500).json({ message: err.message })
+        console.error(err)
+        return res.status(500).json({ message: "Internal server error" })
     }
 }
 
@@ -48,7 +50,8 @@ export const getAllJobs = async (req, res) => {
             jobs: allJobs
         })
     } catch (err) {
-        return res.status(500).json({ message: err.message })
+        console.error(err)
+        return res.status(500).json({ message: "Internal server error" })
     }
 }
 
@@ -88,7 +91,8 @@ export const updateJobController = async (req, res) => {
             return res.status(404).json({ message: "No job found to update" })
         return res.status(200).json(updatedJob)
     } catch (err) {
-        return res.status(500).json({ message: err.message })
+        console.error(err)
+        return res.status(500).json({ message: "Internal server error" })
     }
 }
 
@@ -104,7 +108,8 @@ export const deleteJobController = async (req, res) => {
 
         return res.status(200).json({ message: "Job deleted successfully", deletedJob })
     } catch (err) {
-        return res.status(500).json({ message: "Server error", err: err.message })
+        console.error(err)
+        return res.status(500).json({ message: "Internal server error" })
     }
 }
 // export function getApplicationById(applications, id){

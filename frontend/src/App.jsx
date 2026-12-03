@@ -4,6 +4,7 @@ import { Dashboard } from './components/Dashboard'
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token"))
+  const [loading, setLoading] = useState(true)
 
   function handleLogOut() {
     localStorage.removeItem("token")

@@ -4,9 +4,12 @@ import { AddJobForm } from './AddJobForm'
 export const Dashboard = ({ token, onLogout }) => {
 
     const [job, setJobs] = useState([])
+    const [loader, setLoader] = useState(true)
+    const [error, setError] = useState(null)
 
     useEffect(() => {
         const fetchJobs = async () => {
+            setError(null)
             try {
                 const res = await fetch("http://localhost:3000/jobs", {
                     method: "GET",
@@ -14,12 +17,17 @@ export const Dashboard = ({ token, onLogout }) => {
                         Authorization: `Bearer ${token}`
                     }
                 })
+                const data = await res.json();
                 if (res.ok) {
-                    const data = await res.json();
                     setJobs(data.jobs)
+                } else {
+                    setError(data.message)
                 }
             } catch (err) {
-                console.error("Failed to fetch jobs:", err)
+                console.error(err)
+                setError("Unable to connect right now. Please try again later.")
+            } finally {
+                setLoader(false)
             }
         }
         fetchJobs()
@@ -30,6 +38,7 @@ export const Dashboard = ({ token, onLogout }) => {
     }
 
     async function handleStatusChange(jobId, newStatus) {
+        setError(null)
         try {
             const res = await fetch(`http://localhost:3000/jobs/${jobId}`, {
                 method: "PATCH",
@@ -44,14 +53,16 @@ export const Dashboard = ({ token, onLogout }) => {
                 setJobs(job.map((j) => (j._id === jobId ? data : j)))
                 alert("Status updated")
             } else {
-                alert("Failed :" + data.message)
+                setError(data.message)
             }
         } catch (err) {
-            alert("Network error :" + err.message)
+            console.error(err)
+            setError("Unable to connect right now. Please try again later.")
         }
     }
 
     async function handleDelete(jobId) {
+        setError(null)
         try {
             const res = await fetch(`http://localhost:3000/jobs/${jobId}`, {
                 method: "DELETE",
@@ -63,11 +74,12 @@ export const Dashboard = ({ token, onLogout }) => {
             if (res.ok) {
                 setJobs(job.filter((j) => j._id !== jobId))
             } else {
-                alert("Failed" + data.message)
+                setError(data.message)
             }
 
         } catch (err) {
-            alert("Network error: " + err.message)
+            console.error(err)
+            setError("Unable to connect right now. Please try again later.")
         }
     }
 
@@ -85,36 +97,41 @@ export const Dashboard = ({ token, onLogout }) => {
 
             <AddJobForm onSucess={Addjob} token={token} />
 
-            <div className="flex flex-col gap-3">
-                {job.length > 0 ? (
-                    job.map((j) => (
-                        <div
-                            key={j._id}
-                            className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3"
-                        >
-                            <div>
-                                <h3 className="font-semibold text-white">{j.company}</h3>
-                                <p className="text-md text-slate-400 mt-4">${j.salary.toLocaleString()}</p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <select value={j.status} className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 capitalize" onChange={(e) => handleStatusChange(j._id, e.target.value)}>
-                                    <option value="applied">Applied</option>
-                                    <option value="interview">Interview</option>
-                                    <option value="offer">Offer</option>
-                                    <option value="rejected">Rejected</option>
-                                </select>
-                                <button className="px-3 py-1 rounded-lg text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/30 transition-colors cursor-pointer" onClick={() => handleDelete(j._id)}>
-                                    Delete
-                                </button>
+            {error && <p className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-lg mb-4 text-sm text-center">{error}</p>}
 
-                            </div>
-                        </div>
-                    ))
-                ) : (
-                    <p className="text-center text-slate-400 py-8">No jobs found. Add your first application above!</p>
-                )}
+            {loader ?
+                <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto my-8" /> :
+                <div className="flex flex-col gap-3">
+                    {job.length > 0 ? (
+                        job.map((j) => (
+                            <div
+                                key={j._id}
+                                className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3"
+                            >
+                                <div>
+                                    <h3 className="font-semibold text-white">{j.company}</h3>
+                                    <p className="text-md text-slate-400 mt-4">${j.salary.toLocaleString()}</p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <select value={j.status} className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 capitalize" onChange={(e) => handleStatusChange(j._id, e.target.value)}>
+                                        <option value="applied">Applied</option>
+                                        <option value="interview">Interview</option>
+                                        <option value="offer">Offer</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                    <button className="px-3 py-1 rounded-lg text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/30 transition-colors cursor-pointer" onClick={() => handleDelete(j._id)}>
+                                        Delete
+                                    </button>
 
-            </div>
+                                </div>
+                            </div>
+                        ))
+                    ) : !error && (
+                        <p className="text-center text-slate-400 py-8">No jobs found. Add your first application above!</p>
+                    )}
+
+                </div>
+            }
         </div>
     )
 }
