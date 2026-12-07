@@ -98,6 +98,7 @@ function RegisterForm({ onAuthSucess }) {
                 <p className="text-center text-xs text-slate-400 mt-2">
                     {showLoginForm ? "Don't have an account? " : "Already have an account? "}
                     <button type="button" onClick={() => {
+                        setError(null)
                         setShowLoginForm(!showLoginForm)
                         setForm({ name: "", email: "", password: "" })
                     }
