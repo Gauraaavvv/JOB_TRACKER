@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext"
 
-export function AddJobForm({ token, onSucess }) {
+export function AddJobForm({ onSucess }) {
 
     const [form, setForm] = useState({
         company: "",
@@ -10,7 +11,7 @@ export function AddJobForm({ token, onSucess }) {
     const [isSubmitting, setisSubmitting] = useState(false)
     const [error, setError] = useState(null)
     const [success, setSuccess] = useState(null)
-
+    const { token } = useAuth()
     const handleChange = async (e) => {
         setForm({ ...form, [e.target.name]: e.target.value })
     }

@@ -1,11 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, } from "react";
 import { AddJobForm } from './AddJobForm'
+import { useAuth } from '../context/AuthContext'
 
-export const Dashboard = ({ token, onLogout }) => {
+export const Dashboard = () => {
 
     const [job, setJobs] = useState([])
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(null)
+    const { token, handleLogOut } = useAuth()
+    const [search, setSearch] = useState("")
+    const [minSalary, setSalary] = useState("")
+    const [status, setStatus] = useState("all")
+
+    const filteredJobs = job.filter((j) => {
+        const matchesCompany = j.company.toLowerCase().includes(search.toLowerCase());
+        const matchesSalary = minSalary === "" || j.salary >= Number(minSalary);
+        const matchesStatus = status === "all" || j.status === status;
+        return matchesCompany && matchesSalary && matchesStatus;
+    });
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -80,8 +92,9 @@ export const Dashboard = ({ token, onLogout }) => {
         } catch (err) {
             console.error(err)
             setError("Unable to connect right now. Please try again later.")
-        } 8
+        }
     }
+
 
     return (
         <>
@@ -89,7 +102,7 @@ export const Dashboard = ({ token, onLogout }) => {
                 <header className="flex justify-between items-center pb-4 mb-6 border-b border-slate-700">
                     <h1 className="text-2xl font-bold text-blue-400">Job Tracker Dashboard</h1>
                     <button
-                        onClick={onLogout}
+                        onClick={handleLogOut}
                         className="bg-slate-800 hover:bg-red-600 border border-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer"
                     >
                         Logout
@@ -97,14 +110,43 @@ export const Dashboard = ({ token, onLogout }) => {
                 </header>
 
                 <AddJobForm onSucess={Addjob} token={token} />
+                <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap gap-3 mb-6 shadow-xl shadow-black/40">
+                    <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by Company Name" className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white  w-70 focus:outline-none focus:border-blue-500" />
+
+                    <input
+                        name="salary"
+                        type="number"
+                        value={minSalary}
+                        placeholder="Search By Salary"
+                        onChange={(e) => setSalary(e.target.value)}
+                        required
+                        className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white w-70 focus:outline-none focus:border-blue-500"
+                    />
+
+                    <select className="px-3 py-4  rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 w-50 capitalize" onChange={(e) => setStatus(e.target.value)}>
+                        <option value="all">Search By Status</option>
+                        <option value="applied">Applied</option>
+                        <option value="interview">Interview</option>
+                        <option value="offer">Offer</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+
+                    {/* <button
+                        type="submit"
+                        className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer active:scale-95"
+                        onSubmit={handleSearch}
+                    >
+                        {"Search Job"}
+                    </button> */}
+                </div>
 
                 {error && <p className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-lg mb-4 text-sm text-center">{error}</p>}
 
                 {loader ?
                     <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto my-8" /> :
                     <div className="flex flex-col gap-3">
-                        {job.length > 0 ? (
-                            job.map((j) => (
+                        {filteredJobs.length > 0 ? (
+                            filteredJobs.map((j) => (
                                 <div
                                     key={j._id}
                                     className="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-wrap justify-between items-center gap-3"

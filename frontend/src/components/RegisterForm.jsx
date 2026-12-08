@@ -1,6 +1,7 @@
 import { useState } from "react"
+import { useAuth } from "../context/AuthContext"
 
-function RegisterForm({ onAuthSucess }) {
+function RegisterForm() {
     const [form, setForm] = useState({
         name: "",
         email: "",
@@ -9,7 +10,7 @@ function RegisterForm({ onAuthSucess }) {
     const [showLoginForm, setShowLoginForm] = useState(false)
     const [loader, setLoader] = useState(false)
     const [error, setError] = useState(null)
-
+    const { login } = useAuth()
     const url = showLoginForm ? "http://localhost:3000/auth/login" : "http://localhost:3000/auth/register"
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value })
@@ -31,8 +32,7 @@ function RegisterForm({ onAuthSucess }) {
             const data = await res.json()
             console.log(data)
             if (res.ok) {
-                localStorage.setItem("token", data.token)
-                onAuthSucess(data.token)
+                login(data.token)
                 alert(showLoginForm ? "Login successful!" : "Account created successfully!");;
             }
             else {
